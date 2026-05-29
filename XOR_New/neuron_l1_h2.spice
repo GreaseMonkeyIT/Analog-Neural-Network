@@ -1,0 +1,45 @@
+* ================================
+* Neuron L1_H2 (mapped from NN)
+* ================================
+
+* Inputs
+VA A 0 DC 0
+VB B 0 DC 0
+
+* Supply
+VDD VDD 0 5
+
+* --- Weight implementation ---
+
+* w1 ≈ 0.19 (strong)
+R1 A SUM 50k
+
+* w2 ≈ 0.20 (strong)
+R2 B SUM 50k
+
+* --- Bias (b ≈ -0.21) ---
+* negative bias → pull SUM down slightly
+VBIAS BIAS 0 DC -1.0
+RB BIAS SUM 100k
+
+* --- Activation ---
+BOP OUT 0 V = 2.5 + 2.5 * tanh( (V(SUM)) * 2 )
+
+* Load
+RL OUT 0 10k
+
+* Sweep
+.dc VA 0 1 0.05 VB 0 1 0.05
+
+.control
+run
+plot v(out)
+
+set filetype=ascii
+set wr_vecnames
+set wr_singlescale
+write neuron_l1_h2.txt v(a) v(b) v(out)
+
+.endc
+
+.end

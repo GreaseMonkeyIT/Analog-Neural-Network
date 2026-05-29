@@ -1,0 +1,92 @@
+* =========================
+* XOR Analog Neural Network
+* =========================
+
+* -------- Inputs (0–1 domain) --------
+VA A 0 DC 0
+VB B 0 DC 0
+
+* =========================================
+* -------- Hidden Neuron H1 --------
+* =========================================
+
+R1_H1 A SUM_H1 15k
+EINV_H1 BINV_H1 0 VALUE = {-V(B)}
+R2_H1 BINV_H1 SUM_H1 10k
+
+VBIAS_H1 BIAS_H1 0 DC -0.8
+RB_H1 BIAS_H1 SUM_H1 100k
+
+BOP_H1 H1_OUT 0 V = 2.5 + 2.5 * tanh( (V(SUM_H1)) * 2 )
+
+* =========================================
+* -------- Hidden Neuron H2 --------
+* =========================================
+
+R1_H2 A SUM_H2 50k
+R2_H2 B SUM_H2 50k
+
+VBIAS_H2 BIAS_H2 0 DC -1.0
+RB_H2 BIAS_H2 SUM_H2 100k
+
+BOP_H2 H2_OUT 0 V = 2.5 + 2.5 * tanh( (V(SUM_H2)) * 2 )
+
+* =========================================
+* -------- Hidden Neuron H3 --------
+* =========================================
+
+R1_H3 A SUM_H3 10k
+EINV_H3 BINV_H3 0 VALUE = {-V(B)}
+R2_H3 BINV_H3 SUM_H3 15k
+
+VBIAS_H3 BIAS_H3 0 DC 1.0
+RB_H3 BIAS_H3 SUM_H3 100k
+
+BOP_H3 H3_OUT 0 V = 2.5 + 2.5 * tanh( (V(SUM_H3)) * 2 )
+
+* =========================================
+* -------- Output Neuron (FINAL FIXED) ----
+* =========================================
+
+* ---- Reference midpoint ----
+VMID VREFMID 0 DC 2.5
+
+* ---- Center hidden outputs ----
+E1C H1C 0 VALUE = {V(H1_OUT) - V(VREFMID)}
+E2C H2C 0 VALUE = {V(H2_OUT) - V(VREFMID)}
+E3C H3C 0 VALUE = {V(H3_OUT) - V(VREFMID)}
+
+* ---- Weighted sum ----
+R1_OUT H1C SUM_OUT 2.1k
+R2_OUT H2C SUM_OUT 2.6k
+
+* Negative contribution
+EINV_OUT H3INV 0 VALUE = {-V(H3C)}
+R3_OUT H3INV SUM_OUT 2.1k
+
+* ---- Bias ( #5, slightly stronger) ----
+VBIAS_OUT BIAS_OUT 0 DC 0.8
+RB_OUT BIAS_OUT SUM_OUT 30k
+
+* ---- #5 - Added stronger activation and larger swing ----
+BOP_FINAL OUT 0 V = V(VREFMID) + 2.2 * tanh( (V(SUM_OUT)) * 10 )
+RL OUT 0 10k
+
+* =========================================
+* -------- Sweep Generation--------
+* =========================================
+
+.dc VA 0 1 0.05 VB 0 1 0.05
+
+.control
+run
+plot v(out)
+
+set filetype=ascii
+set wr_vecnames
+set wr_singlescale
+write neuron_o.txt v(a) v(b) v(out)
+
+.endc
+
+.end

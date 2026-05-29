@@ -1,0 +1,161 @@
+* ==============
+* IRIS ANALOG NN
+* ==============
+
+.options abstol=1e-9 reltol=1e-6
+
+* -------- Inputs --------
+V1 x1 0 DC 0.5
+V2 x2 0 DC 0.5
+V3 x3 0 DC 0.5
+V4 x4 0 DC 0.5
+
+VREF VREF 0 DC 2.5
+
+* =========================================
+* -------- Hidden Layer -------------------
+* =========================================
+
+* ---- H0 ----
+EINV0_0 x1i0 0 VALUE = {-V(x1)}
+EINV0_1 x2i0 0 VALUE = {-V(x2)}
+R_H0_0 x1i0 SUM_H0 72.8k
+R_H0_1 x2i0 SUM_H0 13.9k
+R_H0_2 x3   SUM_H0 5.85k
+R_H0_3 x4   SUM_H0 5.67k
+VBIAS_H0 B0 0 DC -1.7422
+RB_H0 B0 SUM_H0 5k
+B_H0 H0_OUT 0 V = 2.5 + 2.5*tanh(0.5*V(SUM_H0))
+
+* ---- H1 ----
+EINV1_2 x3i1 0 VALUE = {-V(x3)}
+EINV1_3 x4i1 0 VALUE = {-V(x4)}
+R_H1_0 x1 SUM_H1 41.8k
+R_H1_1 x2 SUM_H1 13.7k
+R_H1_2 x3i1 SUM_H1 4.77k
+R_H1_3 x4i1 SUM_H1 4.25k
+VBIAS_H1 B1 0 DC 2.4201
+RB_H1 B1 SUM_H1 5k
+B_H1 H1_OUT 0 V = 2.5 + 2.5*tanh(0.5*V(SUM_H1))
+
+* ---- H2 ----
+EINV2_0 x1i2 0 VALUE = {-V(x1)}
+EINV2_1 x2i2 0 VALUE = {-V(x2)}
+R_H2_0 x1i2 SUM_H2 491k
+R_H2_1 x2i2 SUM_H2 13.1k
+R_H2_2 x3 SUM_H2 6.99k
+R_H2_3 x4 SUM_H2 6.78k
+VBIAS_H2 B2 0 DC -1.2302
+RB_H2 B2 SUM_H2 5k
+B_H2 H2_OUT 0 V = 2.5 + 2.5*tanh(0.5*V(SUM_H2))
+
+* ---- H3 ----
+EINV3_2 x3i3 0 VALUE = {-V(x3)}
+EINV3_3 x4i3 0 VALUE = {-V(x4)}
+R_H3_0 x1 SUM_H3 72.9k
+R_H3_1 x2 SUM_H3 18.3k
+R_H3_2 x3i3 SUM_H3 5.91k
+R_H3_3 x4i3 SUM_H3 4.71k
+VBIAS_H3 B3 0 DC 2.1066
+RB_H3 B3 SUM_H3 5k
+B_H3 H3_OUT 0 V = 2.5 + 2.5*tanh(0.5*V(SUM_H3))
+
+* ---- H4 ----
+EINV4_1 x2i4 0 VALUE = {-V(x2)}
+R_H4_0 x1 SUM_H4 9.56k
+R_H4_1 x2i4 SUM_H4 8.17k
+R_H4_2 x3 SUM_H4 5.61k
+R_H4_3 x4 SUM_H4 5.66k
+VBIAS_H4 B4 0 DC -0.6085
+RB_H4 B4 SUM_H4 5k
+B_H4 H4_OUT 0 V = 2.5 + 2.5*tanh(0.5*V(SUM_H4))
+
+* ---- H5 ----
+EINV5_1 x2i5 0 VALUE = {-V(x2)}
+R_H5_0 x1 SUM_H5 12.1k
+R_H5_1 x2i5 SUM_H5 8.11k
+R_H5_2 x3 SUM_H5 5.87k
+R_H5_3 x4 SUM_H5 6.01k
+VBIAS_H5 B5 0 DC -0.5943
+RB_H5 B5 SUM_H5 5k
+B_H5 H5_OUT 0 V = 2.5 + 2.5*tanh(0.5*V(SUM_H5))
+
+* =========================================
+* -------- Center -------------------------
+* =========================================
+
+EH0 H0C 0 VALUE = {V(H0_OUT)-2.5}
+EH1 H1C 0 VALUE = {V(H1_OUT)-2.5}
+EH2 H2C 0 VALUE = {V(H2_OUT)-2.5}
+EH3 H3C 0 VALUE = {V(H3_OUT)-2.5}
+EH4 H4C 0 VALUE = {V(H4_OUT)-2.5}
+EH5 H5C 0 VALUE = {V(H5_OUT)-2.5}
+
+* =========================================
+* -------- Output Layer ----------
+* =========================================
+
+* ---- OUT0 ----
+EINV_O0_0 H0I0 0 VALUE = {-V(H0C)}
+EINV_O0_2 H2I0 0 VALUE = {-V(H2C)}
+EINV_O0_4 H4I0 0 VALUE = {-V(H4C)}
+EINV_O0_5 H5I0 0 VALUE = {-V(H5C)}
+
+R_O0_0 H0I0 SUM_O0 6.39k
+R_O0_1 H1C SUM_O0 5.87k
+R_O0_2 H2I0 SUM_O0 5.47k
+R_O0_3 H3C SUM_O0 6.71k
+R_O0_4 H4I0 SUM_O0 5.25k
+R_O0_5 H5I0 SUM_O0 4.63k
+
+VBIAS_O0 BO0 0 DC 0.4763
+RB_O0 BO0 SUM_O0 5k
+
+BO0_OUT OUT0 0 V = 3 * V(SUM_O0)
+RL0 OUT0 0 10k
+
+* ---- OUT1 ----
+EINV_O1_0 H0I1 0 VALUE = {-V(H0C)}
+EINV_O1_2 H2I1 0 VALUE = {-V(H2C)}
+
+R_O1_0 H0I1 SUM_O1 8.16k
+R_O1_1 H1C SUM_O1 4.83k
+R_O1_2 H2I1 SUM_O1 18.3k
+R_O1_3 H3C SUM_O1 5.52k
+R_O1_4 H4C SUM_O1 5.12k
+R_O1_5 H5C SUM_O1 6.00k
+
+VBIAS_O1 BO1 0 DC 0.2519
+RB_O1 BO1 SUM_O1 5k
+
+BO1_OUT OUT1 0 V = 3 * V(SUM_O1)
+RL1 OUT1 0 10k
+
+* ---- OUT2 ----
+EINV_O2_1 H1I2 0 VALUE = {-V(H1C)}
+EINV_O2_3 H3I2 0 VALUE = {-V(H3C)}
+
+R_O2_0 H0C SUM_O2 3.94k
+R_O2_1 H1I2 SUM_O2 3.53k
+R_O2_2 H2C SUM_O2 5.18k
+R_O2_3 H3I2 SUM_O2 4.37k
+R_O2_4 H4C SUM_O2 12.1k
+R_O2_5 H5C SUM_O2 7.67k
+
+VBIAS_O2 BO2 0 DC -0.3900
+RB_O2 BO2 SUM_O2 5k
+
+BO2_OUT OUT2 0 V = 3 * V(SUM_O2)
+RL2 OUT2 0 10k
+
+* =========================================
+.control
+op
+set filetype=ascii
+set wr_vecnames
+set wr_singlescale
+write out.txt v(out0) v(out1) v(out2)
+quit
+.endc
+
+.end

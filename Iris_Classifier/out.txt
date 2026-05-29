@@ -1,0 +1,18 @@
+Title: * =========================================
+Date: Wed Mar 25 09:11:54  2026
+Command: ngspice-45.2, Build Sep  6 2025   16:26:01
+Plotname: Operating Point
+Flags: real
+No. Variables: 4
+No. Points: 1
+Variables:
+	0	v(x1)	voltage
+	1	v(out0)	voltage
+	2	v(out1)	voltage
+	3	v(out2)	voltage
+Values:
+ 0	4.444444444444447e-01
+	4.897907021715188e-01
+	7.906286554661311e-01
+	-7.036769804184179e-01
+

@@ -1,0 +1,45 @@
+* Analog neuron (stable version)
+
+.model NMOS NMOS (LEVEL=1 VTO=1 KP=50u)
+
+* Inputs
+VA A 0 DC 0
+VB B 0 DC 0
+
+* Supply
+VDD VDD 0 5
+
+* Weights (resistors)
+R1 A SUM 10k
+R2 B SUM 10k
+
+* Bias (threshold)
+VREF REF 0 2.5
+
+* --- Nonlinear "op-amp" using behavioral source ---
+* This replaces the unstable EOP + clamp combination
+BOP OUT 0 V = 2.5 + 2.5 * tanh( (V(SUM) - V(REF)) * 5 )
+
+* NMOS nonlinearity (optional shaping)
+M1 OUT GATE 0 0 NMOS
+VG GATE 0 DC 2.5
+
+* Load
+RL OUT 0 10k
+
+* Sweep inputs
+.dc VA 0 5 0.2 VB 0 5 0.2
+
+.control
+run
+
+plot v(out)
+
+set filetype=ascii
+set wr_vecnames
+set wr_singlescale
+write neuron.txt v(a) v(b) v(out)
+
+.endc
+
+.end

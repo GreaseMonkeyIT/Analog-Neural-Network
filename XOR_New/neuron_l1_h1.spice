@@ -1,0 +1,49 @@
+* ================================
+* Neuron L1_H1 (mapped from NN)
+* ================================
+
+* Inputs (0–5V range)
+VA A 0 DC 0
+VB B 0 DC 0
+
+* Supply
+VDD VDD 0 5
+
+* --- Weight implementation ---
+
+* w1 = +0.63 → resistor
+R1 A SUM 15k
+
+* w2 = -1.0 → invert path
+* create inverted VB using op-amp
+EINV BINV 0 VALUE = {-V(B)}
+
+R2 BINV SUM 10k
+
+* --- Bias (b = -0.16) ---
+* convert bias to voltage:
+* small offset shift
+VBIAS BIAS 0 DC -0.8
+RB BIAS SUM 100k
+
+* --- Activation (analog neuron) ---
+BOP OUT 0 V = 2.5 + 2.5 * tanh( (V(SUM)) * 2 )
+
+* Load
+RL OUT 0 10k
+
+* Sweep
+.dc VA 0 5 0.2 VB 0 5 0.2
+
+.control
+run
+plot v(out)
+
+set filetype=ascii
+set wr_vecnames
+set wr_singlescale
+write neuron_l1_h1.txt v(a) v(b) v(out)
+
+.endc
+
+.end

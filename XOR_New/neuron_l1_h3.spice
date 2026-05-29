@@ -1,0 +1,43 @@
+* ================================
+* Neuron L1_H3 (mapped from NN)
+* ================================
+
+* Inputs (0–1 range)
+VA A 0 DC 0
+VB B 0 DC 0
+
+* --- Weight implementation ---
+
+* w1 ≈ +1.00
+R1 A SUM 10k
+
+* w2 ≈ -0.66 → use inverted path
+EINV BINV 0 VALUE = {-V(B)}
+R2 BINV SUM 15k
+
+* --- Bias (b ≈ +0.20) ---
+* positive bias → pushes SUM upward
+VBIAS BIAS 0 DC 1.0
+RB BIAS SUM 100k
+
+* --- Activation ---
+BOP OUT 0 V = 2.5 + 2.5 * tanh( (V(SUM)) * 2 )
+
+* Load
+RL OUT 0 10k
+
+* Sweep (0–1 domain)
+.dc VA 0 1 0.05 VB 0 1 0.05
+
+.control
+run
+plot v(out)
+
+set filetype=ascii
+set wr_vecnames
+set wr_singlescale
+write neuron_l1_h3.txt v(a) v(b) v(out)
+
+.endc
+
+.end
